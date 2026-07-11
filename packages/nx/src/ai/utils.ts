@@ -19,6 +19,7 @@ import {
   nxMcpTomlHeader,
   opencodeMcpPath,
   parseGeminiSettings,
+  rulesRegex,
 } from './constants';
 import setupAiAgentsGenerator from './set-up-ai-agents/set-up-ai-agents';
 
@@ -247,10 +248,19 @@ async function getAgentConfiguration(
     outdated:
       agentConfiguration.mcp &&
       agentConfiguration.rules &&
+      hasNxManagedRules(agentConfiguration.rulesPath) &&
       (await agentWouldChangeWithGenerator(agent, workspaceRoot)),
     name: agent,
     displayName: agentDisplayMap[agent],
   };
+}
+
+function hasNxManagedRules(rulesPath: string): boolean {
+  try {
+    return rulesRegex.test(readFileSync(rulesPath, 'utf-8'));
+  } catch {
+    return false;
+  }
 }
 
 async function agentWouldChangeWithGenerator(
